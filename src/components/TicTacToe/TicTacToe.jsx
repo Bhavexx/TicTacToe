@@ -1,109 +1,81 @@
+import { useTicTacToe } from '../../hooks/useTicTacToe'
+import GameMenu from './GameMenu'
+import ModeSelect from './ModeSelect'
+import GameHeader from './GameHeader'
+import GameBoard from './GameBoard'
+import GameOverModal from './GameOverModel'
+import { GameMode } from '../../utils/constants'
 
-import React, { useState, useRef } from 'react'
-import './TicTacToe.css'
-import CircleIcon from '../../assets/circle.png'
-import CrossIcon from '../../assets/cross.png'
-
-let data = ["", "", "", "", "", "", "", "", ""]
 const TicTacToe = () => {
-  let [count, setCount] = useState(0)
-  let [lock, setLock] = useState(false)
-  let tittleRef = useRef(null);
+  const {
+    board,
+    isXNext,
+    winner,
+    gameMode,
+    difficulty,
+    scores,
+    winningCombo,
+    gameOver,
+    playerSymbol,
+    aiSymbol,
+    setDifficulty,
+    handleMove,
+    resetGame,
+    startGame,
+    backToMenu,
+    setGameMode,
+    setPlayerSymbol,
+  } = useTicTacToe()
 
-  const toggle = (e, num) => {
-    if (lock) {
-      return
-    }
-    if (count % 2 === 0) {
-      e.target.innerHTML = `<img src="${CrossIcon}" />`
-      data[num] = "x"
-      setCount(count + 1)
-    } else {
-      e.target.innerHTML = `<img src="${CircleIcon}" />`
-      data[num] = "o"
-      setCount(count + 1)
-    }  
-    checkWin();
+  if (gameMode === GameMode.MENU) {
+    return <GameMenu onSelectMode={(mode) => {
+      if (mode === GameMode.MULTI) {
+        startGame(GameMode.MULTI)
+      } else {
+        setGameMode(GameMode.MODE_SELECT)
+      }
+    }} />
   }
 
-  const checkWin = () => {
-    if(data[0]===data[1] && data[1] === data[2] && data[2]!=="")
-    {
-      won(data[2])
-    }
-    else if  (data[3]===data[4] && data[4] === data[5] && data[5]!=="")  
-    {
-      won(data[5]);
-    }
-    else if  (data[6]===data[7] && data[7] === data[8] && data[8]!=="")
-    {
-      won(data[8]);
-    }
-    else if  (data[0]===data[3] && data[3] === data[6] && data[6]!=="")
-    {
-      won(data[6]);
-    }
-    else if  (data[1]===data[4] && data[4] === data[7] && data[7]!=="")
-    {
-      won(data[7]);
-    }
-    else if  (data[2]===data[5] && data[5] === data[8] && data[8]!=="")
-    {
-      won(data[8]);
-    }
-    else if  (data[0]===data[4] && data[4] === data[8] && data[8]!=="")
-    {
-      won(data[8]);
-    }
-    else if  (data[2]===data[4] && data[4] === data[6] && data[6]!=="")
-    {
-      won(data[6]);
-    }
+  if (gameMode === GameMode.MODE_SELECT) {
+    return (
+      <ModeSelect
+        difficulty={difficulty}
+        onDifficultyChange={setDifficulty}
+        onStartGame={startGame}
+        onBack={backToMenu}
+        setPlayerSymbol={setPlayerSymbol}
+      />
+    )
   }
 
-  const won = (winner) => {
-    setLock(true);
-    if(winner==="x")
-    {
-      tittleRef.current.innerHTML = `congratulations: <img src="${CrossIcon}"/>`
-    }
-    else {
-       tittleRef.current.innerHTML = `congratulations: <img src="${CircleIcon}"/>`
-    }
-  }
-
-  const resetGame = () => {
-    data = ["", "", "", "", "", "", "", "", ""];
-    setCount(0);
-    setLock(false);
-    const boxes = document.querySelectorAll('.boxes');
-    boxes.forEach(box => {
-      box.innerHTML = '';
-    });
-    tittleRef.current.innerHTML = 'Tic Tac Toe Game is <span>React</span>';
-  }
-  
   return (
-    <div className='container'>
-      <h1 className='title' ref={tittleRef}>Tic Tac Toe Game is <span>React</span></h1>
-      <div className="board">
-        <div className="row1">
-          <div className="boxes" onClick={(e) => toggle(e, 0)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 1)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 2)}></div>
-        </div>
-        <div className="row2">
-          <div className="boxes" onClick={(e) => toggle(e, 3)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 4)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 5)}></div>
-        </div>
-        <div className="row3">
-          <div className="boxes" onClick={(e) => toggle(e, 6)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 7)}></div>
-          <div className="boxes" onClick={(e) => toggle(e, 8)}></div>
-        </div>
+    <div className="container game-container">
+      <GameHeader
+        gameMode={gameMode}
+        difficulty={difficulty}
+        playerSymbol={playerSymbol}
+        aiSymbol={aiSymbol}
+        scores={scores}
+        onBack={backToMenu}
+      />
+
+      <GameBoard
+        board={board}
+        winningCombo={winningCombo}
+        gameMode={gameMode}
+        isXNext={isXNext}
+        playerSymbol={playerSymbol}
+        onCellClick={handleMove}
+      />
+
+      <div className="game-controls">
+        <button className="reset" onClick={resetGame}>
+          🔄 New Game
+        </button>
       </div>
-      <button className='reset' onClick={resetGame}>Reset</button>
+
+      {gameOver && <GameOverModal onPlayAgain={resetGame} winner={winner} />}
     </div>
   )
 }
